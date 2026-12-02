@@ -12443,6 +12443,10 @@ function tutNewCategories(){
         desc:'「AIアシスタント」は、世界のデータを調べて、変更の『提案』を作ります。<b>AIは提案を作るだけで、あなたが内容を確認して承認するまで、世界は変わりません</b>。AIも、現在の権限に従います。このチュートリアルではAIを呼ばず、同梱した固定の例で、承認の流れを試します。' },
       { title:'接続先の設定: Claude と OpenAI互換', view:'dashboard', beforeShow:()=>tutAI('settings'), ai:true, target:tq('#aiPane-settings'), features:[F('接続先の設定','せつぞくさきのせってい'),F('Claude と OpenAI互換の違い','くろーどとおーぷんえーあいごかんのちがい')],
         desc:'AIパネルの「設定」タブの「AIの接続先」で、接続先を選びます。「Claude(このページを開いているあなたのアカウント)」は、APIキーの設定が要りません。「OpenAI互換API / ローカルAI(Ollama・LM Studio など)」は、あなた自身のAPIキー、またはあなたのPC上のローカルAIに接続します。使えるモデルや設定の細かい内容は変わることがあるので、サービス側の設定画面で確認してください。' },
+      { title:'Gemini Canvas の無料API', view:'dashboard', beforeShow:()=>tutAI('settings'), ai:true, target:tq('#aiPane-settings'), features:[F('Gemini Canvas の無料API','じぇみにきゃんばすのむりょうえーぴーあい')],
+        desc:'「Gemini Canvas(無料API・キー不要)」を選ぶと、Gemini Canvas の中でこのHTMLを開いたときに、APIキーなしでGeminiを使えます。使える回数やモデルはGoogleの仕様に従い、このツールでは変えられません。Canvas以外で開いたときは、あなた自身のGeminiのAPIキーを入れると使えます。キーは保存されません。無料の利用枠では、送った内容がGoogleのサービス改善に使われる場合があるので、Googleの規約を確認してください。' },
+      { title:'世界の基本データを自動で渡す', view:'dashboard', beforeShow:()=>tutAI('settings'), ai:true, target:tq('#aiPane-settings'), features:[F('世界の基本データの自動送信','せかいのきほんでーたのじどうそうしん')],
+        desc:'AIへの依頼のたびに、地図の大きさ、座標の範囲、地形のID、国家・都市・地域のIDと名前、年代などを、自動で先頭に入れます。AIがIDや座標を推測して、使えない提案をするのを減らすためです。設定の「世界の基本データを自動で渡す(地図の大きさ・地形ID・国家/都市のIDなど。推奨)」で、オフにできます。「渡す内容を見る」で、実際に渡す文章を確認できます。外部のAIへ送られるので、渡したくないときはオフにしてください。' },
       { title:'接続テストとキーの扱い', view:'dashboard', beforeShow:()=>tutAI('settings'), ai:true, target:tq('#aiTestBtn'), features:[F('接続テスト','せつぞくてすと'),F('キーの扱い','きーのあつかい')],
         desc:'「接続テスト」は、設定した接続先につながるかを確かめます(<b>チュートリアルでは押さないでください。外部へ接続します</b>)。APIキーは、設定画面で入力するもので、「AI設定を書き出す(キーは含みません)」の書き出しにも、閲覧用JSONにも、このチュートリアルの記録にも含まれません。キーは他の人に見せないでください。' },
       { title:'実行モード: 提案のみ', view:'dashboard', beforeShow:()=>tutAI('chat'), ai:true, target:tq('#aiModeSel'), features:[F('実行モード','じっこうもーど')],
@@ -24766,7 +24770,7 @@ AI.addSecret = (s)=>{ if(s && String(s).length>=6) _secrets.add(String(s)); };
 function redact(text){
   let t = String(text===undefined||text===null?'':text);
   _secrets.forEach(s=>{ t = t.split(s).join('[REDACTED]'); });
-  return t.replace(/(sk-[A-Za-z0-9_\-]{8,}|Bearer\s+[A-Za-z0-9._\-]{8,}|(?:api[_-]?key|authorization|token)["'\s:=]+[A-Za-z0-9._\-]{12,})/gi,'[REDACTED]');
+  return t.replace(/(sk-[A-Za-z0-9_\-]{8,}|AIza[A-Za-z0-9_\-]{16,}|[?&]key=[A-Za-z0-9._\-]{8,}|Bearer\s+[A-Za-z0-9._\-]{8,}|(?:api[_-]?key|authorization|token)["'\s:=]+[A-Za-z0-9._\-]{12,})/gi,'[REDACTED]');
 }
 AI.redact = redact;
 
@@ -26162,7 +26166,7 @@ const trunc = (s,n)=>{ s=String(s===undefined||s===null?'':s); return s.length>n
 const SKEY='atlas_ai_settings_v1', LKEY='atlas_ai_log_v1', KKEY='atlas_ai_key_v1', SSKEY='atlas_ai_key_session';
 AI.normBase = function(u){ u=String(u||'').trim().replace(/\/+$/,''); if(!u) return u; try{ const x=new URL(u); if(x.pathname==='/'||x.pathname==='') return x.origin+'/v1'; }catch(e){} return u; };
 AI.corsHint = function(e){ return (e&&e instanceof TypeError) ? '\n(ブラウザが通信を拒否した可能性があります。Ollamaは環境変数 OLLAMA_ORIGINS="*" を設定して再起動してください)' : ''; };
-const DEFAULT_SETTINGS = { provider:'claude-artifact', mode:'propose', tier:'default', rollbackOnFailure:true, limits:{}, openai:{ baseUrl:'http://localhost:11434/v1', model:'', rememberKey:false } };
+const DEFAULT_SETTINGS = { provider:'claude-artifact', mode:'propose', tier:'default', rollbackOnFailure:true, limits:{}, openai:{ baseUrl:'http://localhost:11434/v1', model:'', rememberKey:false }, gemini:{ model:'gemini-3-flash-preview' } };
 let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 let apiKey = '';
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -26171,7 +26175,7 @@ function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
 function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
 function loadSettings(){
-  try{ const o=JSON.parse(lsGet(SKEY)||'null'); if(o && typeof o==='object'){ settings = Object.assign({}, DEFAULT_SETTINGS, o, {openai:Object.assign({}, DEFAULT_SETTINGS.openai, o.openai||{}), limits:o.limits||{}}); delete settings.apiKey; } }catch(e){}
+  try{ const o=JSON.parse(lsGet(SKEY)||'null'); if(o && typeof o==='object'){ settings = Object.assign({}, DEFAULT_SETTINGS, o, {openai:Object.assign({}, DEFAULT_SETTINGS.openai, o.openai||{}), gemini:Object.assign({}, DEFAULT_SETTINGS.gemini, o.gemini||{}), limits:o.limits||{}}); delete settings.apiKey; } }catch(e){}
   settings.mode='propose';
   try{ sessionStorage.removeItem(SSKEY); }catch(e){}   /* 以前の版が残したセッション保存は、使わずに消す */
   apiKey = settings.openai.rememberKey ? (lsGet(KKEY)||'') : '';   /* 既定はこの画面の中(メモリ)だけ。再読み込み・ブラウザを閉じると消える */
@@ -26245,6 +26249,7 @@ AI.classify = function(e){
   else if(['empty_completion','refused'].indexOf(code)>=0) kind='format';
   else if(['capability_disabled','not_declared','tools_unavailable'].indexOf(code)>=0) kind='unreachable';
   else if(st===401||st===403) kind='auth';
+  else if(st===400&&/api[ _]?key|API_KEY_INVALID/i.test(msg)) kind='auth';
   else if(st===429||st===413||(st===400&&/context|length|too (many|large|long)|token|maximum/i.test(msg))) kind='limit';
   else if(st===404||(st>=400&&st<500&&/model/i.test(msg)&&/not found|does not exist|unknown|invalid/i.test(msg))) kind='model';
   else if(st>=500||/接続できませんでした|Failed to fetch|NetworkError|Load failed|時間切れ/i.test(msg)) kind='unreachable';
@@ -26253,7 +26258,7 @@ AI.classify = function(e){
   const k=ERR_KINDS[kind]; return {kind, label:k.label, action:k.action, status:st, detail:msg.slice(0,400)};
 };
 AI.conn = {state:null};
-const connSig = ()=>JSON.stringify([settings.provider, settings.provider==='openai-compatible' ? [AI.normBase(settings.openai.baseUrl), settings.openai.model, apiKey.length, apiKey.slice(-4)] : (settings.tier||'default')]);
+const connSig = ()=>JSON.stringify([settings.provider, settings.provider==='openai-compatible' ? [AI.normBase(settings.openai.baseUrl), settings.openai.model, apiKey.length, apiKey.slice(-4)] : (settings.provider==='gemini-canvas' ? [gemModel(), gKey.length, gKey.slice(-4)] : (settings.tier||'default'))]);
 AI.isConnected = ()=> !!(AI.conn.state && AI.conn.state.ok && AI.conn.state.sig===connSig());
 const PROBE_TEXT = '次のJSONだけを、説明なしでそのまま返してください: {"format":"atlas-proposal-v1","goal":"接続テスト","operations":[]}';
 function probeJson(text){ const t=stripThink(text).replace(/```(?:json)?/g,''); const i=t.indexOf('{'), j=t.lastIndexOf('}'); if(i<0||j<i) return null; try{ return JSON.parse(t.slice(i,j+1)); }catch(e){ return null; } }
@@ -26292,6 +26297,8 @@ AI.connTest = async function(onStep){
           if(probeOk(pj)) set(3,'ok','提案の形式(atlas-proposal-v1)が返りました'); else set(3,'ng','応答が提案の形式になりませんでした', ERR_KINDS.format.action, ct); } }
       catch(e){ set(3,'ng','応答を受け取れません: '+timeoutMsg(e), ERR_KINDS.unreachable.action, (e&&e.message)||String(e)); }
     }
+  } else if(settings.provider==='gemini-canvas'){
+    await gemConnTest(set);
   } else {
     if(!window.claude || typeof window.claude.use!=='function') set(0,'ng','Claude連携が見つかりません','Claudeのアーティファクトとして開いてください(この接続先ではAPIキーは不要です)');
     else set(0,'ok','Claude連携があります');
@@ -26413,6 +26420,186 @@ AI.registerProvider({
   },
 });
 
+/* ===== v76: Gemini Canvas(無料API)の接続先 =====
+   ・Gemini Canvas の中で開いたとき、APIキーなしで Gemini を使う接続先(キーはCanvasが補う)。Canvas以外では、自分のキーを入れても使える
+   ・送信先は generativelanguage.googleapis.com だけ(NetGate の許可ホスト 'gemini')。キーはURLにもログにも入れない(ヘッダで送る・メモリだけ)
+   ・Tool呼び出し(function calling)の署名(thoughtSignature)は、返ってきた内容をそのまま返す
+   ・既存の保存形式・Claude/OpenAI互換の接続先は変えない */
+const GEM_HOST='generativelanguage.googleapis.com'; const GEM_DEFAULT_MODEL='gemini-3-flash-preview';
+try{ NetGate.registerProvider('gemini',[GEM_HOST]); }catch(e){}
+let gKey='';
+const gemCfg = ()=> settings.gemini || (settings.gemini={model:GEM_DEFAULT_MODEL});
+const gemModel = ()=> String(gemCfg().model||'').trim().replace(/^models\//,'');
+const gemModelOk = (m)=> /^[A-Za-z0-9._-]{1,80}$/.test(m);
+function gemSetKey(k){ gKey=String(k||'').trim(); AI.addSecret(gKey); }
+const gemUrl = ()=> 'https://'+GEM_HOST+'/v1beta/models/'+encodeURIComponent(gemModel())+':generateContent'+(gKey?'':'?key=');
+const gemSleep = (ms,signal)=> new Promise(res=>{ const t=setTimeout(res,ms); if(signal) signal.addEventListener('abort',()=>{ clearTimeout(t); res(); },{once:true}); });
+/* Tool の inputSchema を、Gemini が受け付ける形(OpenAPIの部分集合)へ直す。中身を決めていない object は「JSON文字列」にして、返ってきたら元に戻す */
+function gemSchema(sch, path, strPaths){
+  if(!sch||typeof sch!=='object') return {type:'string'};
+  const t=sch.type; const o={}; if(sch.description) o.description=String(sch.description).slice(0,400);
+  if(t==='object'||(sch.properties&&!t)){
+    const keys=Object.keys(sch.properties||{});
+    if(!keys.length){ strPaths.push(path.slice()); return {type:'string', description:((o.description||'')+' (JSON文字列で渡す。例: {"name":"…"})').trim()}; }
+    o.type='object'; o.properties={}; keys.forEach(k=>{ o.properties[k]=gemSchema(sch.properties[k], path.concat(k), strPaths); });
+    const req=(sch.required||[]).filter(k=>keys.indexOf(k)>=0); if(req.length) o.required=req; return o;
+  }
+  if(t==='array'){ o.type='array'; o.items=gemSchema(sch.items||{type:'string'}, path.concat('*'), strPaths); return o; }
+  if(['string','number','integer','boolean'].indexOf(t)>=0){ o.type=t; if(Array.isArray(sch.enum)&&t==='string') o.enum=sch.enum.map(String); return o; }
+  o.type='string'; return o;
+}
+function gemRestore(args, strPaths){
+  const fix=(node,p,i,parent,key)=>{
+    if(i===p.length){ if(typeof node==='string'&&parent){ try{ const j=JSON.parse(node); if(j&&typeof j==='object') parent[key]=j; }catch(e){} } return; }
+    const k=p[i];
+    if(k==='*'){ if(Array.isArray(node)) node.forEach((x,n)=>fix(x,p,i+1,node,n)); }
+    else if(node&&typeof node==='object') fix(node[k],p,i+1,node,k);
+  };
+  (strPaths||[]).forEach(p=>fix(args,p,0,null,null)); return args;
+}
+const GEM = { retryMs:4000, timeoutMs:90000 };
+function gemHttpMsg(status, body){
+  let m=''; try{ const j=JSON.parse(body); m=(j&&j.error&&(j.error.message||j.error.status))||''; }catch(e){ m=String(body||''); }
+  let hint='';
+  if(status===400&&/api[ _]?key|API_KEY_INVALID/i.test(m)) hint='\n→ APIキーが正しくありません。Gemini Canvas の中ではキー欄を空のままにしてください。Canvas以外では、自分のキーを入れてください。';
+  else if(status===400&&/location|region/i.test(m)) hint='\n→ お使いの地域ではこのAPIを使えない可能性があります。';
+  else if(status===403) hint='\n→ キーの権限・利用できる地域・利用の許可を確認してください。Gemini Canvas の外では、キーなしでは使えません。';
+  else if(status===401) hint='\n→ 認証が通りませんでした(応答の本文は空でした)。Gemini Canvas の中でこのHTMLを開いているか、キー欄が空か、または正しいキーが入っているか確認してください。';
+  else if(status===404) hint='\n→ モデル名が正しいか確認してください。';
+  else if(status===429) hint='\n→ 無料枠の上限(回数・量)に達しました。少し待ってから、もう一度試してください。続く場合は依頼を小さく分けるか、別のモデル名にしてください。';
+  return redact('HTTP '+status+': '+trunc(m,240))+hint;
+}
+/* 1回の generateContent。429/503 は1回だけ待って送り直す */
+async function gemPost(body, signal, opt){
+  const headers={'Content-Type':'application/json'}; if(gKey) headers['x-goog-api-key']=gKey;
+  for(let attempt=0;;attempt++){
+    if(signal&&signal.aborted) throw {code:'cancelled', message:'cancelled'};
+    const ctl=new AbortController(); let timedOut=false; const onAbort=()=>ctl.abort(); if(signal) signal.addEventListener('abort',onAbort,{once:true});
+    const timer=setTimeout(()=>{ timedOut=true; ctl.abort(); }, GEM.timeoutMs);
+    const done=()=>{ clearTimeout(timer); if(signal) signal.removeEventListener('abort',onAbort); };
+    let resp, txt='';
+    try{ resp=await NetGate.fetch(gemUrl(), {method:'POST', headers, body:JSON.stringify(body), signal:ctl.signal}, 'gemini'); txt=await resp.text(); }
+    catch(e){ done(); if(signal&&signal.aborted) throw {code:'cancelled', message:'cancelled'};
+      throw {code:'upstream_error', message:redact(timedOut?'接続できませんでした: 時間切れです':'接続できませんでした: '+(e&&e.message||e))}; }
+    done();
+    if(resp.ok){ try{ return JSON.parse(txt); }catch(e){ throw {code:'upstream_error', message:'応答をJSONとして読めませんでした'}; } }
+    if((resp.status===429||resp.status===503) && attempt<1 && !(opt&&opt.noRetry)){ await gemSleep(GEM.retryMs, signal); continue; }
+    throw {code:'upstream_error', message:gemHttpMsg(resp.status, txt)};
+  }
+}
+const gemParts = (j)=>{ const c=j&&j.candidates&&j.candidates[0]; return (c&&c.content&&c.content.parts)||[]; };
+const gemText = (j)=> gemParts(j).filter(p=>typeof p.text==='string'&&!p.thought).map(p=>p.text).join('');
+const gemWhy = (j)=>{ const c=j&&j.candidates&&j.candidates[0]; return (c&&c.finishReason)||(j&&j.promptFeedback&&j.promptFeedback.blockReason)||'不明'; };
+let gemStage=0;   /* 0=通常(Tool宣言つき) 1=ツールなし(文字でToolを呼ぶ) 2=最小(systemも依頼に含める)。認証で拒否されたときだけ上げる(この画面の中だけ) */
+function gemFlat(contents){ const out=[];
+  contents.forEach(c=>{ const ps=[]; c.parts.forEach(p=>{ if(p.thought) return;
+      if(p.functionCall) ps.push('<tool_call>'+JSON.stringify({name:p.functionCall.name, arguments:p.functionCall.args||{}})+'</tool_call>');
+      else if(p.functionResponse) ps.push('<tool_result name="'+p.functionResponse.name+'">'+p.functionResponse.response.result+'</tool_result>');
+      else if(typeof p.text==='string') ps.push(p.text); });
+    const txt=ps.join('\n')||'(なし)'; const l=out[out.length-1]; if(l&&l.role===c.role) l.parts[0].text+='\n\n'+txt; else out.push({role:c.role, parts:[{text:txt}]}); });
+  return out; }
+function gemBody(stage, system, contents, decls){
+  if(stage===0) return {systemInstruction:{parts:[{text:system}]}, contents, tools:[{functionDeclarations:decls}], generationConfig:{temperature:0.3}};
+  const guide='\n\n# Toolの呼び出し方(この環境の決まり)\nToolを呼ぶときは、説明を付けずに、次の形式だけを返してください(1回に複数可)。\n<tool_call>{"name":"Tool名","arguments":{…}}</tool_call>\n結果は <tool_result name="Tool名">…</tool_result> で返します。使えるTool:\n'+decls.map(d=>'- '+d.name+': '+String(d.description).slice(0,400)+'\n  引数: '+JSON.stringify(d.parameters)).join('\n');
+  const flat=gemFlat(contents);
+  if(stage===1) return {systemInstruction:{parts:[{text:system+guide}]}, contents:flat, generationConfig:{temperature:0.3}};
+  flat[0].parts[0].text=system+guide+'\n\n# 依頼\n'+flat[0].parts[0].text; return {contents:flat};
+}
+AI.gemini = {
+  stage:()=>gemStage, resetStage:()=>{ gemStage=0; },
+  cfg:GEM, host:GEM_HOST, defaultModel:GEM_DEFAULT_MODEL, model:gemModel, setKey:gemSetKey, hasKey:()=>!!gKey, masked:()=>maskKey(gKey), clearKey:()=>gemSetKey(''),
+  schema:(sch)=>{ const sp=[]; const s=gemSchema(sch,[],sp); return {schema:s, strPaths:sp}; }, restore:gemRestore,
+  /* 文章だけを1回返す(地図・歴史の計画が使う) */
+  async generate({system, user, signal}){
+    const body={contents:[{role:'user', parts:[{text:String(user||'')}]}], generationConfig:{temperature:0.2}};
+    if(system) body.systemInstruction={parts:[{text:String(system)}]};
+    const j=await gemPost(body, signal); return gemText(j);
+  },
+};
+AI.registerProvider({
+  id:'gemini-canvas', label:'Gemini Canvas(無料API・キー不要)',
+  description:'Gemini Canvas の中でこのHTMLを開くと、APIキーなしでGeminiを使えます(キーはCanvasが補います)。回数・使えるモデルはGoogleの仕様に従います。Canvas以外では、自分のGeminiのAPIキーを入れると使えます。',
+  async isAvailable(){ const m=gemModel(); if(!m) return {ok:false, reason:'モデル名を設定してください'}; if(!gemModelOk(m)) return {ok:false, reason:'モデル名に使えない文字があります'};
+    return {ok:true, reason: gKey?'自分のキーで接続します(接続テストで確認できます)':'キーなし(Gemini Canvas の中では自動で補われます。接続テストで確認できます)'}; },
+  async run({system, turns, gatewayTools, onText, signal}){
+    const decls=[]; const meta={};
+    gatewayTools.forEach(t=>{ const sp=[]; const sc=gemSchema(t.inputSchema||{type:'object'},[],sp); let wrap=false; let params=sc;
+      if(sc.type!=='object'){ wrap=true; params={type:'object', properties:{json:{type:'string', description:'JSON文字列'}}}; }
+      decls.push({name:t.name, description:String(t.description||'').slice(0,1500), parameters:params}); meta[t.name]={sp, wrap}; });
+    const contents=[];
+    turns.forEach(t=>{ const role=t.role==='assistant'?'model':'user'; const txt=String(t.content||'')||'(なし)'; const l=contents[contents.length-1];
+      if(l&&l.role===role) l.parts.push({text:txt}); else contents.push({role, parts:[{text:txt}]}); });
+    let text='', rounds=0, nudged=false, truncated=false; let stage=gemStage; const diag=[]; const names=gatewayTools.map(t=>t.name); const SN=['通常','ツールなし','最小'];
+    for(let round=0; round<16; round++){
+      if(onText) onText((text?text+'\n\n':'')+'(Geminiの応答を待っています…)');
+      let j;
+      for(;;){
+        try{ j=await gemPost(gemBody(stage, system, contents, decls), signal); if(stage>gemStage) gemStage=stage; break; }
+        catch(e){ const m=/^HTTP (401|403)/.exec(String((e&&e.message)||''));
+          if(m && !gKey && stage<2){ diag.push(SN[stage]+'='+m[1]); stage++; if(onText) onText((text?text+'\n\n':'')+'(認証で拒否されたため、送り方を変えて、もう一度試しています…)'); continue; }
+          if(e&&typeof e==='object'){ e.text=text; const mm=/^HTTP (\d+)/.exec(String(e.message||'')); if(diag.length&&mm) e.message+='\n[診断] '+diag.concat([SN[stage]+'='+mm[1]]).join(' / '); }
+          throw e; } }
+      const cand=j.candidates&&j.candidates[0]; const parts=gemParts(j);
+      let calls=parts.filter(p=>p.functionCall&&p.functionCall.name); let said=gemText(j);
+      if(stage>=1){ const tc=parseTextToolCalls(said, names);
+        if(tc.length){ calls=tc.map(x=>{ let a={}; try{ a=JSON.parse(x.function.arguments||'{}'); }catch(e){} return {functionCall:{name:x.function.name, args:a}}; }); said=said.replace(/<tool_call>[\s\S]*?<\/tool_call>/g,'').trim(); } else calls=[]; }
+      if(cand&&cand.finishReason==='MAX_TOKENS') truncated=true;
+      /* 返ってきた内容は、そのまま履歴に戻す(thoughtSignature などを書き換えない) */
+      contents.push({role:'model', parts: parts.length?parts:[{text:'(応答なし)'}]});
+      if(said){ text += (text?'\n\n':'')+said; if(onText) onText(text); }
+      if(!calls.length){
+        if(!said){
+          if(rounds>0 && !nudged){ nudged=true; contents.push({role:'user', parts:[{text:'ここまでの結果をふまえて、最終報告を日本語で書いてください。'}]}); continue; }
+          throw {code:'upstream_error', text, message:'モデルから文章が返りませんでした(finishReason='+gemWhy(j)+')。依頼を短くするか、もう一度試してください。'};
+        }
+        break;
+      }
+      rounds++; const resp=[];
+      for(const p of calls){
+        const fc=p.functionCall; const tool=gatewayTools.find(t=>t.name===fc.name); const mt=meta[fc.name]||{sp:[],wrap:false}; let out;
+        try{ let args=fc.args||{}; if(mt.wrap){ try{ args=JSON.parse(args.json||'{}'); }catch(e){ args={}; } } else gemRestore(args, mt.sp);
+          out = tool ? await tool.execute(args,{signal}) : 'Error: unknown tool'; }catch(e){ out='Error: '+(e&&e.message||e); }
+        const fr={name:fc.name, response:{result: typeof out==='string'?out:JSON.stringify(out)}}; if(fc.id) fr.id=fc.id; resp.push({functionResponse:fr});
+      }
+      contents.push({role:'user', parts:resp});
+      if(signal&&signal.aborted) break;
+    }
+    return {text, truncated};
+  },
+});
+/* 接続テスト(4段階)。Canvas では一覧の取得が使えないことがあるため、1回の小さな送信の結果から、4段階を判定する */
+async function gemConnTest(set){
+  const m=gemModel();
+  if(!m||!gemModelOk(m)){ set(0,'ng','モデル名が未設定、または使えない文字があります','モデル名を入力してください(例: '+GEM_DEFAULT_MODEL+')'); return; }
+  if(gKey){ let bad=''; if(/\s/.test(gKey)||/[^\x21-\x7e]/.test(gKey)) bad='空白または全角文字が含まれています'; else if(gKey.length<8) bad='短すぎます';
+    if(bad){ set(0,'warn','まだ通信していません(キーの形式を先に確認しました)'); set(1,'ng','キーの形式が正しくありません('+bad+')','キーを貼り付け直してください'); return; } }
+  let j=null, err=null;
+  try{ j=await gemPost({contents:[{role:'user', parts:[{text:PROBE_TEXT}]}], generationConfig:{temperature:0}}, null, {noRetry:true}); }catch(e){ err=e; }
+  if(err){
+    const c=AI.classify(err); const msg=String((err&&err.message)||err);
+    if(!c.status){ set(0,'ng','接続先に届きません', 'Gemini Canvas の中で開いているか、ネットワークを確認してください(Canvas以外では、ブラウザがGoogleのAPIへの通信を許可している必要があります)', msg); return; }
+    set(0,'ok','応答がありました(HTTP '+c.status+')');
+    if(c.kind==='auth'){ set(1,'ng','認証に失敗しました(HTTP '+c.status+')','Gemini Canvas の中ではキー欄を空のままにしてください。Canvas以外では、自分のキーを入れてください', msg); return; }
+    if(c.kind==='model'){ set(1,'ok','認証は拒否されませんでした'); set(2,'ng','モデル「'+m+'」が見つかりません', ERR_KINDS.model.action, msg); return; }
+    if(c.kind==='limit'){ set(1,'ok','認証は拒否されませんでした'); set(2,'warn','モデルは、上限のため確認できませんでした'); set(3,'ng','無料枠の上限に達しています(HTTP '+c.status+')','少し待ってから、もう一度試してください', msg); return; }
+    set(1,'warn','認証の結果を確認できませんでした'); set(3,'ng', c.label+'(HTTP '+c.status+')', c.action, msg); return;
+  }
+  set(0,'ok','応答がありました');
+  set(1,'ok', gKey?'キーは拒否されませんでした(キー: '+maskKey(gKey)+')':'キーなしで受け付けられました(Gemini Canvas では自動で補われます)');
+  set(2,'ok','モデル「'+m+'」が応答しました');
+  const t=gemText(j); const pj=probeJson(t);
+  if(probeOk(pj)) set(3,'ok','提案の形式(atlas-proposal-v1)が返りました'); else set(3,'ng','応答が提案の形式になりませんでした', ERR_KINDS.format.action, t||('finishReason='+gemWhy(j)));
+}
+function geminiOpts(s, X){
+  if(s.provider!=='gemini-canvas') return null; const g=gemCfg(); const h=X.h, renderConn=X.renderConn, renderSettings=X.renderSettings, refreshProvider=X.refreshProvider;
+  return h('div', {class:'ai-fields', id:'aiGemFields'},
+    h('label', {text:'モデル名'}), h('input', {id:'aiGemModel', value:g.model||'', placeholder:GEM_DEFAULT_MODEL, onChange:(e)=>{ g.model=e.target.value.trim(); AI.settings.save(); renderConn(); refreshProvider(); }}),
+    h('label', {text:'APIキー(Gemini Canvas の中では、空のままにします)'}), h('input', {id:'aiGemKey', type:'password', autocomplete:'off', value:AI.gemini.masked(), placeholder:'Canvas以外で使うときだけ入力', onChange:(e)=>{ const v=e.target.value; if(v && v.indexOf('•')!==0){ gemSetKey(v); e.target.value=AI.gemini.masked(); renderConn(); refreshProvider(); } }}),
+    h('div', {class:'ai-row'}, h('button', {class:'btn small', id:'aiGemKeyDel', onClick:()=>{ gemSetKey(''); renderSettings(); refreshProvider(); }, text:'キーを消す'})),
+    h('div', {class:'ai-dim ai-small', id:'aiGemNote', text:'Gemini Canvas の中でこのHTMLを開いたときは、キーなしで使えます。使える回数・モデルは、Googleの仕様に従います(このツールでは変えられません)。Canvas以外では、あなた自身のGeminiのAPIキーを入れると使えます。キーはこの画面の中(メモリ)だけに置き、保存しません。再読み込みで消えます。世界データ・書き出し・ログには入りません。送信先は '+GEM_HOST+' だけです。無料の利用枠では、送った内容がGoogleのサービス改善に使われる場合があります(Googleの規約を確認してください)。'}));
+}
+AI.gemini.opts = geminiOpts;
+
 /* =========================================================
    ゲートウェイTool(AIに渡す固定の3つ。機能そのものは含まない)
    ========================================================= */
@@ -26515,6 +26702,32 @@ function toolCatalogOld(){
 async function stateSnapshot(){
   try{ const env = await AI.gateway.invoke('app.get_state', {}, null); return env.success ? JSON.stringify(env.result) : ''; }catch(e){ return ''; }
 }
+/* ===== v78: 世界の基本データを、AIへ自動で渡す =====
+   地図の大きさ・座標の範囲・地形ID・国家/都市/地域のIDと名前・年代などを、依頼のたびに先頭へ入れる。
+   AIがIDや座標を推測して、使えない提案をするのを減らす。設定でオフにできる。量は上限つき(多いときは「ほかN件」と書き、検索を促す)。 */
+function worldBrief(compact){
+  const w=W(); if(!w) return '';
+  const cap=compact?3200:7000; const t=(x,n)=>trunc(String(x===undefined||x===null?'':x).replace(/\s+/g,' '),n); const unit=w.calendarUnit||'年'; const out=[];
+  const list=(label, arr, fmt, max)=>{ arr=arr||[]; if(!arr.length){ out.push(`- ${label}: なし`); return; } const shown=arr.slice(0,max).map(fmt).join(', '); out.push(`- ${label}(${arr.length}件): ${shown}${arr.length>max?` …ほか${arr.length-max}件(data.search で探す)`:''}`); };
+  out.push(`- 世界「${t(w.name,40)}」${w.description?': '+t(w.description,compact?80:200):''}${w.worldSetting?' / 設定: '+t(w.worldSetting,compact?80:300):''}`);
+  out.push(`- 年: 現在 ${w.currentYear}${unit} / 範囲 ${w.startYear}〜${w.endYear}${unit}`);
+  out.push(`- 地図: 幅${w.mapWidth}×高さ${w.mapHeight}(地図単位=ピクセル。原点は左上)。座標は x:0〜${w.mapWidth-1}, y:0〜${w.mapHeight-1} の範囲内だけ有効。実世界の広さ ${w.extentW}×${w.extentH}(1地図単位=${w.kmPerUnit}km)`);
+  list('地形ID(map.paint の value など。水域は ~)', w.terrainTypes, x=>`${x.id}=${t(x.name,12)}${x.isOcean?'~':''}`, 40);
+  let cs=''; try{ cs=currentStateId(); }catch(e){}
+  list('地図状態(現在: '+cs+')', (w.mapStates||[]).slice().sort((a,b)=>a.year-b.year), s=>`${s.id}=${s.year}${unit}${s.name?' '+t(s.name,16):''}`, compact?6:15);
+  list('時代', w.eras, e=>`${e.id}=${t(e.name,16)}(${e.startYear}〜${e.endYear})`, compact?8:20);
+  list('国家', w.nations, n=>`${n.id}=${t(n.name,20)}`, compact?20:40);
+  list('都市', w.cities, c=>`${c.id}=${t(c.name,16)}(${c.nationId||'-'} @${c.x},${c.y}${c.isCapital?' 首都':''})`, compact?25:60);
+  list('地域', w.regions, r=>`${r.id}=${t(r.name,16)}${r.level?'('+r.level+')':''}`, compact?10:30);
+  list('世界線', w.worldlines, l=>`${l.id}=${t(l.name,16)}`, 8);
+  const others=['events','wars','treaties','relations','people','organizations'].map(k=>{ const c=AI.collections.get(k); return c&&Array.isArray(w[k])?`${c.noun}${w[k].length}`:''; }).filter(Boolean).join(' / ');
+  if(others) out.push('- そのほかの件数: '+others);
+  let txt=out.join('\n'); if(txt.length>cap) txt=txt.slice(0,cap)+'\n…(量が多いため省略。必要なものは data.search / data.list で探す)';
+  return redact(txt);
+}
+AI.worldBrief = worldBrief;
+const briefOn = ()=> settings.autoBrief!==false;
+const BRIEF_RULE='- 提案で使うID(地形ID・国家ID・都市ID・地域ID・時代ID)と座標は、「世界の基本データ」にあるものだけを使う。ここに無いIDや範囲外の座標を推測で書かない。無いものは先に作る(refを使う)か、data.search で探す。';
 async function buildSystemPrompt(run, opts){
   const L=run.limits;
   const modeText = { propose:'【提案モード】書き込みToolの結果は試行結果です(実行後に自動で取り消され、ユーザーが承認したときだけ同じ呼び出しが再実行されます)。再実行時にIDは変わるため、作成物を後続で使うときは必ず ref と "$別名" を使い、IDを直接書かないでください。最後に「何を・どのToolで・どれだけ変更する提案か」を説明してください。',
@@ -26531,7 +26744,7 @@ async function buildSystemPrompt(run, opts){
 - 国家を作っただけでは地図に領土は出ない。map.paint(layer:"nation")で塗る。
 - 複数の操作は call_tools にまとめる。Tool呼び出しは最大${L.maxCalls}回。
 ${modeText}
-最終報告は「結論・実施内容・失敗した点」を短く。`;
+最終報告は「結論・実施内容・失敗した点」を短く。${briefOn()?'\n\n# 世界の基本データ(自動で渡しています)\n'+worldBrief(true)+'\n'+BRIEF_RULE:''}`;
   }
   return `あなたは「架空世界管理ツール」を操作するアシスタントです。ユーザーの目的を、このアプリに登録されたToolを使って実現します。日本語で、簡潔に答えてください。
 
@@ -26559,7 +26772,7 @@ ${collectionDigest(run.goal)}
 # 登録済みTool(詳細は describe_tool)
 ${toolCatalog()}${(run.cautions&&run.cautions.length)?'\n\n# 提案前の検査(データは変えていません)\n'+run.cautions.slice(0,6).join('\n'):''}
 
-# 現在の状態
+${briefOn()?'# 世界の基本データ(自動で渡しています)\n'+worldBrief(false)+'\n'+BRIEF_RULE+'\n\n':''}# 現在の状態
 ${await stateSnapshot()}`;
 }
 AI.buildSystemPrompt = buildSystemPrompt;
@@ -26789,7 +27002,7 @@ function setTab(k){
 async function refreshProvider(){
   const p = AI.providers.get(S().provider); const el=$('aiProvState'); if(!el) return;
   if(!p){ el.textContent='未選択'; el.className='ai-prov bad'; return; }
-  const a = await p.isAvailable(); const conn=AI.isConnected(); el.textContent = (conn?'● ':'○ ')+(p.id==='claude-artifact'?'Claude':'外部API')+' '+(conn?'接続済み':(a.ok?'未確認(設定で接続テスト)':'未接続')); el.title=a.reason; el.className='ai-prov '+(conn?'ok':'bad');
+  const a = await p.isAvailable(); const conn=AI.isConnected(); el.textContent = (conn?'● ':'○ ')+(p.id==='claude-artifact'?'Claude':(p.id==='gemini-canvas'?'Gemini':'外部API'))+' '+(conn?'接続済み':(a.ok?'未確認(設定で接続テスト)':'未接続')); el.title=a.reason; el.className='ai-prov '+(conn?'ok':'bad');
   AI._provState = a;
 }
 function renderQuick(){
@@ -26970,10 +27183,13 @@ function renderSettings(){
   const L = Object.assign({}, AI.DEFAULT_LIMITS, s.limits||{});
   const lim = (key,label,min,max)=> h('label', {class:'ai-lim'}, h('span', {text:label}), h('input', {type:'number', min, max, value:L[key], onChange:(e)=>{ const v=Math.max(min,Math.min(max,Number(e.target.value)||AI.DEFAULT_LIMITS[key])); s.limits=s.limits||{}; s.limits[key]=v; e.target.value=v; AI.settings.save(); }}));
   pane.replaceChildren(h('div', {class:'ai-scroll'},
-    h('h4', {text:'AIの接続先'}), provs, claudeOpts, oa, connBox(),
+    h('h4', {text:'AIの接続先'}), provs, claudeOpts, oa, AI.gemini.opts(s,{h,renderConn,renderSettings,refreshProvider}), connBox(),
     h('h4', {text:'実行モード'}), Object.keys(MODES).map(k=>h('label', {class:'ai-radio'}, h('input', {type:'radio', name:'aiMode', value:k, checked:s.mode===k, onChange:()=>{ s.mode=k; AI.settings.save(); syncMode(); }}), h('span', {}, h('b', {text:MODES[k].label}), h('div', {class:'ai-dim ai-small', text:MODES[k].desc})))),
     h('h4', {text:'安全のための上限'}), h('div', {class:'ai-limgrid'}, lim('maxCalls','Tool呼び出し回数',1,200), lim('maxChanges','変更件数',1,2000), lim('maxSeconds','実行時間(秒)',10,900), lim('bulkThreshold','「大量変更」とみなす件数',2,100), lim('maxPixelsPerCall','1回に塗れるピクセル数',1000,16000000), lim('maxPixelsTotal','1回の依頼で塗れる総ピクセル数',1000,64000000), lim('maxContextChars','AIに渡す文字数の上限(概算)',2000,200000)),
     h('label', {class:'ai-check'}, h('input', {type:'checkbox', checked:s.compactPrompt!==false, onChange:(e)=>{ s.compactPrompt=e.target.checked; AI.settings.save(); }}), '  OpenAI互換/ローカルAIには短い指示文を使う(推奨。長いとOllamaの文脈長を超えて返答が空になります)'),
+    h('label', {class:'ai-check'}, h('input', {type:'checkbox', id:'aiAutoBrief', checked:s.autoBrief!==false, onChange:(e)=>{ s.autoBrief=e.target.checked; AI.settings.save(); }}), '  世界の基本データを自動で渡す(地図の大きさ・地形ID・国家/都市のIDなど。推奨)'),
+    h('div', {class:'ai-row'}, h('button', {class:'btn small', id:'aiBriefBtn', onClick:()=>{ const pre=$('aiBriefPre'); pre.textContent=AI.worldBrief(false)||'(世界が開かれていません)'; pre.hidden=false; }, text:'渡す内容を見る'}), h('span', {class:'ai-dim ai-small', text:'依頼のたびに、AIへ送る指示の先頭に入ります。外部のAIへ送るので、渡したくないときはオフにしてください。'})),
+    h('pre', {id:'aiBriefPre', hidden:true, style:'white-space:pre-wrap;max-height:200px;overflow:auto;font-size:11px'}),
     h('label', {class:'ai-check'}, h('input', {type:'checkbox', checked:s.rollbackOnFailure, onChange:(e)=>{ s.rollbackOnFailure=e.target.checked; AI.settings.save(); }}), '  AIの実行自体が失敗したとき、その依頼の変更をすべて自動で取り消す'),
     h('div', {class:'ai-dim ai-small', text:'上限に達するとAIは安全に停止し、それまでの結果を報告します(変更は残り、1回の「元に戻す」で取り消せます)。AIも現在の権限(管理者/国家編集者など)に従い、あなたに許可されていない操作はできません。'}),
     h('div', {class:'ai-dim ai-small', id:'aiRoleNote', text:'現在の権限: '+roleLabel(currentRole)})));
@@ -27040,7 +27256,7 @@ const trunc=(s,n)=>{ s=String(s===undefined||s===null?'':s); return s.length>n?s
 function hash(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(16)+':'+s.length; }
 
 /* ---------- 設定(この端末だけ。秘密は入れない) ---------- */
-const DEF={ blockDiv:32, blockPx:0, reqChars:{'claude-artifact':16000,'openai-compatible':8000}, retry:3, eraSpan:100, riverMax:12 };
+const DEF={ blockDiv:32, blockPx:0, reqChars:{'claude-artifact':16000,'openai-compatible':8000,'gemini-canvas':16000}, retry:3, eraSpan:100, riverMax:12 };
 /* 既定値の理由: ブロック=地図の長辺/32(1ブロックが約3%。AIが地形の塊を読める粗さで、1回の送信に数十ブロック入る)。
    1回の送信上限=Claude 16000文字 / 外部・ローカルAI 8000文字(小さなモデルは長い入力で崩れやすい)。修正の依頼=最大3回(仕様の上限)。時代の幅=100年 */
 let cfg=loadCfg();
@@ -27112,7 +27328,8 @@ function summaryHeader(sm){ return `地図の大きさ ${sm.mapW}x${sm.mapH}px /
 function terrainListText(sm){ return sm.terrains.map(t=>`${t.id}(${t.name}${t.water?'・水域':''})`).join(', '); }
 
 /* ---------- 送信先・安全(§7) ---------- */
-function dest(){ const s=AI.settings.get(); if(s.provider==='openai-compatible'){ const base=AI.normBase(s.openai.baseUrl); return {kind:'openai', pid:'openai-compatible', base, url:base+'/chat/completions', model:s.openai.model||'', label:base||'(未設定)'}; }
+function dest(){ const s=AI.settings.get(); if(s.provider==='gemini-canvas'){ const gm=AI.gemini.model(); return {kind:'gemini', pid:'gemini-canvas', model:gm, label:'Gemini('+(gm||'モデル未設定')+' / '+AI.gemini.host+')'}; }
+  if(s.provider==='openai-compatible'){ const base=AI.normBase(s.openai.baseUrl); return {kind:'openai', pid:'openai-compatible', base, url:base+'/chat/completions', model:s.openai.model||'', label:base||'(未設定)'}; }
   return {kind:'claude', pid:'claude-artifact', label:'Claude(このページを開いているあなたのアカウント)'}; }
 function checkDestination(url){ const s=AI.settings.get(); if(s.provider!=='openai-compatible') return {ok:false, reason:'いまの接続先はClaudeです。URLへの送信は行いません'};
   let u,b; try{ u=new URL(String(url)); b=new URL(AI.normBase(s.openai.baseUrl)); }catch(e){ return {ok:false, reason:'URLが不正です'}; }
@@ -27163,7 +27380,8 @@ async function complete(o){
   let text;
   try{
     if(o.signal&&o.signal.aborted){ const e=new Error('中止しました'); e.code='cancelled'; throw e; }
-    if(d.kind==='openai'){ if(!d.model) { const e=new Error('モデル名が未設定です(AIの設定を確認してください)'); e.code='config'; throw e; } text=await transport(d.url,{model:d.model,messages:[{role:'system',content:system},{role:'user',content:user}],temperature:0.2,stream:false},o.signal); }
+    if(d.kind==='gemini'){ if(!d.model){ const e=new Error('モデル名が未設定です(AIの設定を確認してください)'); e.code='config'; throw e; } text=await AI.gemini.generate({system,user,signal:o.signal}); if(!text){ const e=new Error('モデルから文章が返りませんでした'); e.code='upstream'; throw e; } }
+    else if(d.kind==='openai'){ if(!d.model) { const e=new Error('モデル名が未設定です(AIの設定を確認してください)'); e.code='config'; throw e; } text=await transport(d.url,{model:d.model,messages:[{role:'system',content:system},{role:'user',content:user}],temperature:0.2,stream:false},o.signal); }
     else { if(!window.claude||typeof window.claude.use!=='function'){ const e=new Error('Claude連携を利用できません(Claudeのアーティファクトとして開いてください)'); e.code='config'; throw e; } const sample=await window.claude.use('sample'); if(!sample){ const e=new Error('Claude連携を利用できません'); e.code='config'; throw e; }
       const r=await sample([{role:'user',content:system+'\n\n'+user}],{signal:o.signal,modelTier:AI.settings.get().tier||'default'}); text=r&&r.text||''; if(!text){ const e=new Error('モデルから文章が返りませんでした'); e.code='upstream'; throw e; } }
   }catch(e){ entry.ms=Math.round(performance.now()-t0); entry.status=e.code==='cancelled'?'cancelled':'error'; entry.note=AI.redact(String(e.message||e)); logAdd(entry); throw e; }
@@ -27548,7 +27766,7 @@ function propTab(){ if(!pending.length) return '<div class="aip-dim">提案は�
      ${rec.status==='pending'?`<div class="aip-dim">チェックした操作だけが世界に入ります(1回の「元に戻す」で戻る)。外したものは却下されます。</div>`:''}<div>${rec.proposal.operations.map((op,i)=>opLine(rec,op,i)).join('')}</div>
      ${rec.status==='pending'?`<button class="btn small primary" data-aip-ap="${rec.id}">選んだ操作を承認</button> <button class="btn small" data-aip-rj="${rec.id}">却下</button>`:''}</div>`; }).join(''); }
 function setTab(){ const w=W(); const n=(cfg.reqChars); return `<fieldset><legend>設定(この端末だけ)</legend><label>ブロックの大きさ: 地図の長辺 ÷ <input type="number" data-aip-c="blockDiv" value="${cfg.blockDiv}" min="4" max="128"></label><br><label>または、ブロックの辺(px。0=自動) <input type="number" data-aip-c="blockPx" value="${cfg.blockPx}" min="0" max="1024"></label><br>
-   <label>1回の送信の上限(文字) Claude <input type="number" data-aip-c="rc-claude-artifact" value="${n['claude-artifact']}" step="1000"></label><br><label>外部・ローカルAI <input type="number" data-aip-c="rc-openai-compatible" value="${n['openai-compatible']}" step="1000"></label><br>
+   <label>1回の送信の上限(文字) Claude <input type="number" data-aip-c="rc-claude-artifact" value="${n['claude-artifact']}" step="1000"></label><br><label>外部・ローカルAI <input type="number" data-aip-c="rc-openai-compatible" value="${n['openai-compatible']}" step="1000"></label><br><label>Gemini <input type="number" data-aip-c="rc-gemini-canvas" value="${n['gemini-canvas']}" step="1000"></label><br>
    <label>検査に通らないときの修正の依頼(最大3回) <input type="number" data-aip-c="retry" value="${cfg.retry}" min="0" max="3"></label><br><label>歴史の時代の幅(年) <input type="number" data-aip-c="eraSpan" value="${cfg.eraSpan}" min="1"></label> <label>河川の最大本数 <input type="number" data-aip-c="riverMax" value="${cfg.riverMax}" min="0" max="60"></label></fieldset>
    <fieldset><legend>計測(この端末)</legend><pre data-aip-stats="1">${H(JSON.stringify(statsReport(),null,1))}</pre></fieldset>`; }
 function logTab(){ const a=log.list(); return `<div class="aip-dim">AIへ送った内容と返事の記録です(この端末の中だけ。秘密情報は記録しません)。 <button class="btn small danger" data-aip-logclear="1">すべて削除</button></div>`+(a.length?a.map((e,i)=>`<details class="aip-card" data-aip-log="${i}"><summary>${H(e.t.slice(11,19))} ${H(e.kind)} ・ ${H(e.status)}${e.cached?'(キャッシュ)':''} ・ 送信${e.sentChars}字/受信${e.recvChars}字/${e.ms}ms</summary><div class="aip-dim">送信先: ${H(e.dest)}${e.note?' ・ '+H(e.note):''}</div><div>送った内容(先頭):</div><pre>${H(e.sent)}</pre><div>返事(先頭):</div><pre>${H(e.recv)}</pre></details>`).join(''):'<div class="aip-dim">記録はありません</div>'); }
